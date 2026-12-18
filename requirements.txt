@@ -1,5 +1,7 @@
+
 streamlit
 pymupdf
 google-genai
 pydantic
-python-dotenvpandas
+python-dotenv
+pandas

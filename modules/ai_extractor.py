@@ -1,13 +1,15 @@
+
 import os
 import json
+import time
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-load_dotenv()
-
 import streamlit as st
+
+load_dotenv()
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 
@@ -20,7 +22,7 @@ if not API_KEY:
 if not API_KEY:
     raise ValueError("GEMINI_API_KEY not configured.")
 
-# Bound the API wait so Streamlit cannot spin indefinitely.
+# Keep SDK retries disabled because we handle retries below.
 client = genai.Client(
     api_key=API_KEY,
     http_options=types.HttpOptions(
@@ -28,7 +30,11 @@ client = genai.Client(
         retry_options=types.HttpRetryOptions(attempts=1),
     ),
 )
+
 MODEL = "gemini-3.5-flash-lite"
+
+MAX_ATTEMPTS = 3
+RETRY_DELAYS = [2, 4]
 
 
 def extract_specifications(extracted_pages):
@@ -107,33 +113,80 @@ TECHPACK TEXT:
 {document_text}
 """
 
-    # Explicit markers let us distinguish a request that never starts,
-    # one that is waiting on Gemini, and one that returned a response.
     print(
         f"[WEAVEOPS] Gemini request starting | model={MODEL} | "
         f"pages={len(extracted_pages)} | prompt_chars={len(prompt)}",
         flush=True,
     )
 
-    try:
-        response = client.models.generate_content(
-            model=MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                max_output_tokens=8192,
+    response = None
+
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            print(
+                f"[WEAVEOPS] Gemini attempt {attempt}/{MAX_ATTEMPTS}",
+                flush=True,
             )
-        )
-        print("[WEAVEOPS] Gemini request returned a response.", flush=True)
-    except Exception as error:
-        print(
-            f"[WEAVEOPS] Gemini request failed: {type(error).__name__}: {error}",
-            flush=True,
-        )
-        raise RuntimeError(
-            "Gemini request failed. Check the Streamlit Cloud logs for "
-            f"the underlying API error. Details: {error}"
-        ) from error
+
+            response = client.models.generate_content(
+                model=MODEL,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    max_output_tokens=8192,
+                ),
+            )
+
+            print(
+                "[WEAVEOPS] Gemini request returned a response.",
+                flush=True,
+            )
+            break
+
+        except Exception as error:
+            error_text = str(error).upper()
+
+            # Retry only temporary API/server availability errors.
+            temporary_error = any(
+                marker in error_text
+                for marker in [
+                    "503",
+                    "UNAVAILABLE",
+                    "429",
+                    "RESOURCE_EXHAUSTED",
+                    "500",
+                    "502",
+                    "504",
+                    "INTERNAL",
+                    "DEADLINE_EXCEEDED",
+                ]
+            )
+
+            print(
+                f"[WEAVEOPS] Gemini attempt {attempt} failed: "
+                f"{type(error).__name__}: {error}",
+                flush=True,
+            )
+
+            if not temporary_error or attempt == MAX_ATTEMPTS:
+                raise RuntimeError(
+                    "Gemini could not analyse this techpack after "
+                    f"{attempt} attempt(s). "
+                    f"Details: {error}"
+                ) from error
+
+            delay = RETRY_DELAYS[attempt - 1]
+
+            print(
+                f"[WEAVEOPS] Temporary Gemini error. "
+                f"Retrying in {delay} seconds...",
+                flush=True,
+            )
+
+            time.sleep(delay)
+
+    if response is None:
+        raise RuntimeError("Gemini did not return a response.")
 
     if not response.text:
         raise ValueError("Gemini returned an empty response.")
@@ -155,4 +208,5 @@ TECHPACK TEXT:
         f"specifications={len(result['specifications'])}",
         flush=True,
     )
+
     return result

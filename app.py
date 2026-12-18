@@ -395,6 +395,10 @@ def get_dashboard_stats(orders):
     average = round(sum(readiness_values) / len(readiness_values)) if readiness_values else 0
     return ready, pending, average
 
+def navigate_to_upload():
+    """Navigate to the upload page before Streamlit rebuilds the radio widget."""
+    st.session_state["main_navigation"] = "Upload Techpack"
+
 
 # ---------------- SIDEBAR ----------------
 
@@ -504,9 +508,12 @@ if page == "Dashboard":
                 """,
                 unsafe_allow_html=True,
             )
-            if st.button("Upload your first techpack", type="primary", key="empty_upload"):
-                st.session_state["main_navigation"] = "Upload Techpack"
-                st.rerun()
+            st.button(
+                "Upload your first techpack",
+                type="primary",
+                key="empty_upload",
+                on_click=navigate_to_upload,
+            )
 
     with right:
         st.markdown('<div class="section-heading">How WeaveOps works</div>', unsafe_allow_html=True)
@@ -659,9 +666,11 @@ elif page == "Order Details":
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Go to techpack upload", type="primary"):
-            st.session_state["main_navigation"] = "Upload Techpack"
-            st.rerun()
+        st.button(
+            "Go to techpack upload",
+            type="primary",
+            on_click=navigate_to_upload,
+        )
     else:
         order_options = {
             f'#{order["id"]}  ·  {order["order_name"]}': order["id"]

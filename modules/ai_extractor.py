@@ -31,7 +31,7 @@ client = genai.Client(
     ),
 )
 
-MODEL = "gemini-3.5-flash-lite"
+MODEL = "gemini-3.5-flash"
 
 MAX_ATTEMPTS = 3
 RETRY_DELAYS = [2, 4]

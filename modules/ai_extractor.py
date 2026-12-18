@@ -21,7 +21,14 @@ if not API_KEY:
 if not API_KEY:
     raise ValueError("GEMINI_API_KEY not configured.")
 
-client = genai.Client(api_key=API_KEY)
+# Bound the API wait so Streamlit cannot spin indefinitely.
+client = genai.Client(
+    api_key=API_KEY,
+    http_options=types.HttpOptions(
+        timeout=120_000,
+        retry_options=types.HttpRetryOptions(attempts=1),
+    ),
+)
 MODEL = "gemini-3.5-flash-lite"
 
 
@@ -101,13 +108,23 @@ TECHPACK TEXT:
 {document_text}
 """
 
-    response = client.models.generate_content(
-        model=MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json"
+    try:
+        response = client.models.generate_content(
+            model=MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0,
+                max_output_tokens=8192,
+            )
         )
-    )
+    except Exception as error:
+        raise RuntimeError(
+            "Gemini did not complete the analysis within the 120-second "
+            "request limit, or the API request failed. Try a smaller/text-based "
+            "PDF and check the Streamlit logs for the underlying API error. "
+            f"Details: {error}"
+        ) from error
 
     if not response.text:
         raise ValueError("Gemini returned an empty response.")

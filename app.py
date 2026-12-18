@@ -676,25 +676,30 @@ elif page == "Upload Techpack":
                 if not any(item["text"] for item in extracted_pages):
                     st.error("No readable text was found. This may be a scanned or image-only PDF.")
                 else:
-                    with st.spinner("Gemini is analysing the techpack and extracting specifications..."):
-                        extracted_data = extract_specifications(extracted_pages)
-                        print("[WEAVEOPS] Starting Pydantic validation.", flush=True)
+                    analysis_status = st.empty()
+                    analysis_status.info(
+                        "Gemini is analysing the techpack and extracting specifications..."
+                    )
 
-                        validated_specs = validate_specifications(extracted_data)
-                        print(
-                            f"[WEAVEOPS] Validation complete | "
-                            f"specifications={len(validated_specs)}",
-                            flush=True,
-                        )
+                    extracted_data = extract_specifications(extracted_pages)
+                    print("[WEAVEOPS] Starting Pydantic validation.", flush=True)
 
-                        print("[WEAVEOPS] Starting SQLite order save.", flush=True)
-                        order_id = create_order(order_name.strip(), validated_specs)
-                        print(
-                            f"[WEAVEOPS] SQLite save complete | order_id={order_id}",
-                            flush=True,
-                        )
+                    validated_specs = validate_specifications(extracted_data)
+                    print(
+                        f"[WEAVEOPS] Validation complete | "
+                        f"specifications={len(validated_specs)}",
+                        flush=True,
+                    )
 
-                    print("[WEAVEOPS] Leaving analysis spinner; rendering results.", flush=True)
+                    print("[WEAVEOPS] Starting SQLite order save.", flush=True)
+                    order_id = create_order(order_name.strip(), validated_specs)
+                    print(
+                        f"[WEAVEOPS] SQLite save complete | order_id={order_id}",
+                        flush=True,
+                    )
+
+                    analysis_status.empty()
+                    print("[WEAVEOPS] Analysis status cleared; rendering results.", flush=True)
                     st.success(f"Analysis complete. Order #{order_id} has been created.")
                     result_rows = [spec.model_dump() for spec in validated_specs]
                     found_count = sum(1 for item in validated_specs if item.status == "found")

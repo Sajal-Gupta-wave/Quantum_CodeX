@@ -14,6 +14,8 @@
 
 **Quantum Codex · Open Innovation · HackNorth: Polar Edition · VIT Chennai · 17–18 December 2026**
 
+[Live Demo](https://weaveops-quantumcodex.streamlit.app/) · [Source Code](https://github.com/Sajal-Gupta-wave/Quantum_CodeX) · [Project Presentation](https://github.com/Sajal-Gupta-wave/Quantum_CodeX/blob/main/WeaveOps_HackNorth_aligned.pptx)
+
 </div>
 
 ---
@@ -55,6 +57,17 @@ The product is designed as a two-stage workflow:
 - **Stage 2 — Buyer Clarification & Collaboration (planned next stage):** department-wise question assignment, a buyer response portal, recorded confirmations, Google Sheets synchronisation, reminders and escalation.
 
 > **Current implementation status:** Stage 1 is implemented and deployed. Stage 2 is part of the product roadmap and is not represented as a completed feature.
+
+### At a Glance
+
+| Area | Current implementation |
+|---|---|
+| Input | Buyer techpack PDF with selectable / readable text |
+| AI processing | Gemini returns structured candidate values for 13 specification fields |
+| Validation | Pydantic schema validation plus a rule for empty values marked as found |
+| Review | Order workspace with editable values and confirmation statuses |
+| Readiness | Percentage based on critical fields explicitly confirmed or marked not applicable |
+| Persistence | SQLite records for orders and extracted specification fields |
 
 ### Core Objectives
 
@@ -389,7 +402,7 @@ Quantum_CodeX/
 ├── app.py                       # Main Streamlit application
 ├── requirements.txt             # Python dependencies
 ├── README.md                    # Project documentation
-├── .env.example                 # Environment variable template
+├── .env.example                 # Gemini API key template (add your key locally)
 ├── .gitignore                   # Excluded files and local secrets
 ├── test_pdf.py                  # PDF extraction check
 │
@@ -401,7 +414,7 @@ Quantum_CodeX/
 │
 ├── modules/
 │   ├── ai_extractor.py          # Gemini-powered extraction
-│   ├── pdf_processor.py         # Reusable PDF text extraction helper
+│   ├── pdf_processor.py         # Standalone PDF helper (current app upload flow uses PyMuPDF in app.py)
 │   ├── readiness.py             # Order readiness calculation
 │   └── validator.py             # Specification validation
 │
@@ -476,7 +489,7 @@ http://localhost:8501
 
 ### Local Configuration
 
-The application loads `GEMINI_API_KEY` from the local environment / `.env` configuration. The Gemini extraction module also checks Streamlit secrets when the environment variable is not present.
+The application loads `GEMINI_API_KEY` from the local environment / `.env` configuration. The Gemini extraction module also checks Streamlit secrets when the environment variable is not present. The current extraction model is configured in `modules/ai_extractor.py`; change it there only after verifying that the selected model is available to your API project.
 
 ### Streamlit Community Cloud
 
@@ -541,6 +554,13 @@ The deployed MVP focuses on PDF-based techpack intake, text extraction, AI-assis
 5. **Google Sheets:** synchronisation is planned and not currently implemented.
 6. **Reminders:** automated 24 / 48-hour reminders and escalation are future features.
 7. **Persistence:** the current SQLite database is local application storage and is not a production-grade shared database.
+
+### Data Handling & Demo Safety
+
+- The uploaded PDF is read by the running Streamlit process; the current database stores order names and extracted specification records, not the original PDF file.
+- Extracted document text is sent to the configured Google Gemini API for analysis. Do not upload confidential buyer techpacks unless you have permission to process them using that service.
+- The deployed demo currently has no application-level sign-in or role-based access control. Treat it as a public prototype and use sample, synthetic or redacted documents rather than sensitive production data.
+- SQLite is a local file and is not a secure, shared tenant database. Do not use this deployment for confidential multi-customer operations.
 
 ### Responsible AI Principles
 
@@ -612,7 +632,22 @@ These references document the technologies used or considered. They are not clai
 
 - **HackNorth presentation:** [WeaveOps_HackNorth_aligned.pptx](https://github.com/Sajal-Gupta-wave/Quantum_CodeX/blob/main/WeaveOps_HackNorth_aligned.pptx)
 
-### 16.4 Demonstration Scope
+### 16.4 Suggested Live Demo Walkthrough
+
+For a short evaluator walkthrough, demonstrate the implemented workflow in this order:
+
+1. Open the live application and navigate to **Upload Techpack**.
+2. Enter a clear order name and upload a text-readable sample PDF.
+3. Run **Analyse techpack** and show the number of fields analysed, values detected and fields needing review.
+4. Open **Order Details** and select the newly created order.
+5. Point out the extracted value, source page, evidence, issue and clarification question where available.
+6. Edit one field and explicitly set its status to **Confirmed** (only when the sample information supports that decision).
+7. Show how the readiness percentage changes when a critical field is confirmed.
+8. Close by explaining that buyer portal, department routing, Google Sheets sync and reminders are Stage 2 plans.
+
+Use a sample document with no confidential buyer information. Gemini output can vary by document, so verify the sample before presenting it.
+
+### 16.5 Demonstration Scope
 
 The currently deployed application can demonstrate:
 

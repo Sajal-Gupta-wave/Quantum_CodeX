@@ -20,7 +20,7 @@ from modules.readiness import calculate_order_readiness
 
 st.set_page_config(
     page_title="WeaveOps | Production Intelligence",
-    page_icon="🧵",
+    page_icon=":material/texture:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -33,21 +33,21 @@ initialize_database()
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-
     :root {
-        --ink: #172F35;
-        --muted: #718187;
-        --teal: #176B63;
-        --teal-dark: #104A48;
-        --mint: #DDF1E9;
-        --canvas: #F5F7F5;
-        --line: #E4EBE7;
-        --white: #FFFFFF;
+        --ink: #29332D;
+        --muted: #687168;
+        --teal: #365C4D;
+        --teal-dark: #263F34;
+        --mint: #DFE6D9;
+        --canvas: #F2EEE4;
+        --line: #DCD5C8;
+        --white: #FBF9F3;
+        --clay: #A9573B;
+        --sidebar: #263A31;
     }
 
     html, body, [class*="css"] {
-        font-family: 'DM Sans', sans-serif;
+        font-family: "Segoe UI", sans-serif;
         color: var(--ink);
     }
 
@@ -56,174 +56,220 @@ st.markdown(
     }
 
     [data-testid="stHeader"] {
-        background: rgba(245,247,245,0.88);
+        background: rgba(242,238,228,0.94);
     }
 
     .block-container {
         max-width: 1440px;
-        padding-top: 2rem;
-        padding-bottom: 3rem;
+        padding-top: 28px;
+        padding-bottom: 40px;
     }
 
     [data-testid="stSidebar"] {
-        background: #102F35;
-        border-right: 1px solid rgba(255,255,255,0.06);
+        background: var(--sidebar);
+        border-right: 1px solid #40564A;
     }
 
     [data-testid="stSidebar"] * {
-        color: #EAF3F0;
+        color: #F1EEE4;
     }
 
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-        color: #AFC5C0;
+        color: #C1C9BC;
     }
 
     [data-testid="stSidebar"] [data-testid="stRadio"] label {
-        padding: 0.55rem 0.7rem;
-        border-radius: 10px;
-        margin-bottom: 0.25rem;
+        padding: 8px 12px;
+        border-radius: 8px;
+        margin-bottom: 4px;
     }
 
     [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-        background: rgba(255,255,255,0.08);
+        background: #31483C;
     }
 
     [data-testid="stSidebar"] hr {
-        border-color: rgba(255,255,255,0.15);
+        border-color: #40564A;
     }
 
     h1, h2, h3 {
-        font-family: 'Manrope', sans-serif !important;
-        letter-spacing: -0.035em;
+        font-family: Georgia, serif !important;
+        letter-spacing: 0;
         color: var(--ink);
     }
 
-    h1 { font-weight: 800 !important; }
-    h2, h3 { font-weight: 700 !important; }
+    h1 { font-weight: 500 !important; }
+    h2, h3 { font-weight: 500 !important; }
 
     .brand-lockup {
         display: flex;
         align-items: center;
-        gap: 11px;
-        padding: 0.35rem 0 1.7rem 0;
+        gap: 12px;
+        padding: 4px 0 24px 0;
     }
 
     .brand-mark {
-        width: 42px;
-        height: 42px;
-        border-radius: 13px;
-        display: grid;
-        place-items: center;
-        background: #DDF1E9;
-        color: #104A48;
-        font-size: 23px;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        background: var(--mint);
+    }
+
+    .brand-mark span {
+        display: block;
+        width: 3px;
+        height: 20px;
+        border-radius: 2px;
+        background: var(--teal-dark);
+    }
+
+    .brand-mark span:nth-child(2) {
+        height: 28px;
+        background: var(--clay);
+    }
+
+    .brand-mark span:nth-child(3) {
+        height: 15px;
+    }
+
+    .brand-mark span:nth-child(4) {
+        position: absolute;
+        width: 22px;
+        height: 3px;
+        top: 18px;
+        background: var(--teal-dark);
     }
 
     .brand-name {
-        font: 800 20px 'Manrope', sans-serif;
+        font: 600 20px "Segoe UI", sans-serif;
         color: white;
-        letter-spacing: -0.7px;
     }
 
     .brand-sub {
-        color: #AFC5C0;
-        font-size: 11px;
-        margin-top: -2px;
+        color: #C1C9BC;
+        font-size: 12px;
+        margin-top: 0;
     }
 
     .eyebrow {
-        text-transform: uppercase;
-        letter-spacing: 0.13em;
-        font-size: 10px;
-        font-weight: 700;
-        color: #6B8580;
-        margin-bottom: 7px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-bottom: 8px;
     }
 
     .hero {
-        background: linear-gradient(115deg, #10383B 0%, #176B63 58%, #368778 100%);
-        border-radius: 22px;
-        padding: 31px 34px;
+        background: var(--teal-dark);
+        border-radius: 12px;
+        padding: 32px;
         color: white;
-        margin: 0.2rem 0 1.4rem 0;
+        margin: 0 0 24px 0;
         position: relative;
         overflow: hidden;
+        isolation: isolate;
     }
 
-    .hero:after {
-        content: "✳";
+    .hero::before {
+        content: "";
         position: absolute;
-        right: 35px;
-        top: -38px;
-        font-size: 190px;
-        line-height: 1;
-        color: rgba(255,255,255,0.07);
+        z-index: -1;
+        inset: 0;
+        opacity: 0.16;
+        background-image:
+            repeating-linear-gradient(90deg, transparent 0 15px, #E9E4D5 15px 16px),
+            repeating-linear-gradient(0deg, transparent 0 15px, #E9E4D5 15px 16px);
+        background-size: 32px 32px;
+        pointer-events: none;
+    }
+
+    .hero::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 1px;
+        background: rgba(223, 185, 143, 0.5);
+        animation: shuttle-pass 38s linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes shuttle-pass {
+        0%, 100% { transform: translateX(-1px); opacity: 0; }
+        6%, 94% { opacity: 0.55; }
+        99% { transform: translateX(100vw); opacity: 0; }
     }
 
     .hero h1 {
         color: white !important;
-        font-size: clamp(28px, 3vw, 40px) !important;
-        margin: 0 0 8px 0;
+        font-size: clamp(28px, 3vw, 36px) !important;
+        margin: 0 0 12px 0;
     }
 
     .hero p {
-        color: #D5E9E3;
-        font-size: 15px;
+        color: #E0E6DB;
+        font-size: 16px;
         margin: 0;
-        max-width: 620px;
+        max-width: 680px;
+        line-height: 1.5;
     }
 
     .hero-kicker {
-        color: #B7DDD1;
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-        font-size: 10px;
-        font-weight: 700;
+        color: #D5DDCF;
+        font-size: 13px;
+        font-weight: 500;
         margin-bottom: 12px;
     }
 
     .section-heading {
-        font: 700 19px 'Manrope', sans-serif;
+        font: 600 20px Georgia, serif;
         color: var(--ink);
-        margin: 1.25rem 0 0.25rem 0;
+        margin: 24px 0 4px 0;
     }
 
     .section-sub {
         color: var(--muted);
-        font-size: 13px;
-        margin-bottom: 1rem;
+        font-size: 14px;
+        margin-bottom: 16px;
     }
 
     [data-testid="stMetric"] {
-        background: white;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 17px 19px;
-        box-shadow: 0 3px 12px rgba(23,47,53,0.025);
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        padding: 8px 8px 16px;
+        box-shadow: none;
     }
 
     [data-testid="stMetricLabel"] {
-        color: #718187 !important;
-        font-size: 12px !important;
-        font-weight: 600 !important;
+        color: var(--muted) !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
     }
 
     [data-testid="stMetricValue"] {
-        color: #173B3B !important;
-        font-family: 'Manrope', sans-serif;
-        font-weight: 800;
+        color: var(--teal-dark) !important;
+        font-family: Georgia, serif;
+        font-weight: 500;
     }
 
     .panel {
-        background: white;
+        background: var(--white);
         border: 1px solid var(--line);
-        border-radius: 17px;
-        padding: 20px 22px;
-        margin: 0.6rem 0 1rem 0;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 8px 0 16px 0;
     }
 
     .panel-title {
-        font: 700 15px 'Manrope', sans-serif;
+        font: 600 16px Georgia, serif;
         color: var(--ink);
         margin-bottom: 4px;
     }
@@ -235,121 +281,128 @@ st.markdown(
 
     .status-pill {
         display: inline-block;
-        border-radius: 999px;
-        padding: 4px 10px;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        text-transform: uppercase;
+        border-radius: 4px;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 600;
     }
 
     .status-found, .status-confirmed, .status-not_applicable {
-        color: #176044;
-        background: #E1F3E9;
+        color: #2D563D;
+        background: #E2E9DD;
     }
 
     .status-missing, .status-conflict {
-        color: #9A3E36;
-        background: #FCE9E6;
+        color: #873E2F;
+        background: #F2E2D9;
     }
 
     .status-ambiguous, .status-yet_to_be_confirmed {
-        color: #936016;
-        background: #FFF2D9;
+        color: #795526;
+        background: #EFE7D6;
     }
 
     .step-row {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 10px 0;
-        border-bottom: 1px solid #EDF1EF;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
     }
 
     .step-row:last-child { border-bottom: 0; }
 
     .step-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background: #E8F3EE;
-        color: #176B63;
+        width: 36px;
+        height: 24px;
+        color: var(--clay);
         display: grid;
         place-items: center;
-        font-size: 15px;
+        font: 600 12px "Segoe UI", sans-serif;
         flex-shrink: 0;
     }
 
     .step-label {
-        color: #28464A;
-        font-size: 13px;
+        color: var(--ink);
+        font-size: 14px;
         font-weight: 600;
     }
 
     .step-note {
-        color: #81908F;
-        font-size: 11px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .spec-divider {
+        height: 1px;
+        background: var(--line);
+        margin: 12px 0 20px;
     }
 
     .empty-state {
-        background: white;
-        border: 1px dashed #C8D7D1;
-        border-radius: 18px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 12px;
         text-align: center;
-        padding: 38px 20px;
-        color: #718187;
+        padding: 32px 20px;
+        color: var(--muted);
     }
 
     .empty-icon {
-        font-size: 30px;
-        margin-bottom: 8px;
+        width: 32px;
+        height: 3px;
+        margin: 0 auto 16px;
+        background: var(--clay);
     }
 
     div.stButton > button[kind="primary"] {
-        background: #176B63;
-        border: 1px solid #176B63;
-        border-radius: 10px;
-        font-weight: 700;
-        min-height: 42px;
+        background: var(--teal);
+        border: 1px solid var(--teal);
+        border-radius: 8px;
+        font-weight: 600;
+        min-height: 44px;
     }
 
     div.stButton > button[kind="primary"]:hover {
-        background: #104A48;
-        border-color: #104A48;
+        background: var(--teal-dark);
+        border-color: var(--teal-dark);
     }
 
     div.stButton > button {
-        border-radius: 10px;
+        border-radius: 8px;
     }
 
     [data-testid="stFileUploader"] {
-        background: #F8FBF9;
-        border: 1px dashed #B9CEC5;
-        border-radius: 14px;
-        padding: 8px;
+        background: #F6F2E9;
+        border: 1px dashed #BEB7A8;
+        border-radius: 8px;
+        padding: 12px;
     }
 
     [data-testid="stTextInput"] input,
     [data-testid="stSelectbox"] > div > div {
-        border-radius: 9px;
+        border-radius: 8px;
     }
 
     [data-testid="stDataFrame"] {
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 8px;
         overflow: hidden;
     }
 
     .footer-note {
-        color: #8A9995;
-        font-size: 11px;
-        padding-top: 1.2rem;
+        color: var(--muted);
+        font-size: 12px;
+        padding-top: 20px;
     }
 
     @media (max-width: 700px) {
-        .block-container { padding: 1rem 1rem 2rem 1rem; }
-        .hero { padding: 24px 21px; }
-        .hero:after { right: -25px; }
+        .block-container { padding: 16px 16px 32px 16px; }
+        .hero { padding: 24px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero::after { animation: none; opacity: 0; }
     }
     </style>
     """,
@@ -361,7 +414,7 @@ st.markdown(
 
 def status_badge(status):
     safe_status = html.escape(str(status or "missing").lower())
-    label = html.escape(str(status or "missing").replace("_", " "))
+    label = html.escape(str(status or "missing").replace("_", " ").capitalize())
     return f'<span class="status-pill status-{safe_status}">{label}</span>'
 
 
@@ -370,7 +423,7 @@ def page_header(kicker, title, description):
         f"""
         <div class="eyebrow">{html.escape(kicker)}</div>
         <h1 style="font-size:32px; margin:0 0 5px 0;">{html.escape(title)}</h1>
-        <div style="color:#718187; font-size:14px; margin-bottom:22px;">
+        <div style="color:#687168; font-size:14px; margin-bottom:24px;">
             {html.escape(description)}
         </div>
         """,
@@ -406,10 +459,10 @@ with st.sidebar:
     st.markdown(
         """
         <div class="brand-lockup">
-            <div class="brand-mark">🧵</div>
+            <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <div>
                 <div class="brand-name">WeaveOps</div>
-                <div class="brand-sub">PRODUCTION INTELLIGENCE</div>
+                <div class="brand-sub">Production intelligence</div>
             </div>
         </div>
         """,
@@ -417,7 +470,7 @@ with st.sidebar:
     )
 
     st.markdown(
-        '<div class="eyebrow" style="color:#88A9A1;">WORKSPACE</div>',
+        '<div class="eyebrow" style="color:#C1C9BC;">Workspace</div>',
         unsafe_allow_html=True,
     )
 
@@ -431,13 +484,10 @@ with st.sidebar:
     st.divider()
     st.markdown(
         """
-        <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:13px;">
-            <div style="font-size:11px; color:#B9D8CE; font-weight:700; letter-spacing:.08em;">AI-ASSISTED WORKFLOW</div>
-            <div style="font-size:11px; color:#AFC5C0; line-height:1.55; margin-top:6px;">
-                Turn buyer documents into clear, reviewable production specifications.
-            </div>
+        <div style="color:#C1C9BC; font-size:12px; line-height:1.6; margin-top:20px;">
+            Buyer PDF → field evidence → production review
         </div>
-        <div style="color:#77938C; font-size:10px; margin-top:20px;">WEAVEOPS • HACKNORTH EDITION</div>
+        <div style="color:#A7B2A5; font-size:12px; margin-top:16px;">WeaveOps · HackNorth Edition</div>
         """,
         unsafe_allow_html=True,
     )
@@ -452,23 +502,23 @@ if page == "Dashboard":
     st.markdown(
         """
         <div class="hero">
-            <div class="hero-kicker">TEXTILE WORKFLOW, MADE CLEAR</div>
-            <h1>From techpack to production-ready.</h1>
-            <p>Bring buyer specifications into one workspace. Find gaps early, clarify details, and keep production decisions moving.</p>
+            <div class="hero-kicker">Techpack review · 13 specification areas</div>
+            <h1>Check the details before production.</h1>
+            <p>Extract fields from buyer PDFs, review their supporting evidence, and track what still needs confirmation.</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="eyebrow">WORKSPACE OVERVIEW</div>', unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow">Workspace overview</div>', unsafe_allow_html=True)
     metric_cols = st.columns(4)
     metrics = [
-        ("Total orders", len(orders), "📦"),
-        ("Ready for production", ready_orders, "✓"),
-        ("Pending clarification", pending_orders, "◷"),
-        ("Average readiness", f"{average_readiness}%", "↗"),
+        ("Total orders", len(orders)),
+        ("Ready for production", ready_orders),
+        ("Pending clarification", pending_orders),
+        ("Average readiness", f"{average_readiness}%"),
     ]
-    for col, (label, value, icon) in zip(metric_cols, metrics):
+    for col, (label, value) in zip(metric_cols, metrics):
         with col:
             st.metric(label, value)
 
@@ -501,8 +551,8 @@ if page == "Dashboard":
             st.markdown(
                 """
                 <div class="empty-state">
-                    <div class="empty-icon">📄</div>
-                    <div style="font-weight:700; color:#29464A;">No orders yet</div>
+                    <div class="empty-icon"></div>
+                    <div style="font-weight:600; color:#29332D;">No orders yet</div>
                     <div style="font-size:12px; margin-top:5px;">Upload your first buyer techpack to start reviewing specifications.</div>
                 </div>
                 """,
@@ -516,25 +566,25 @@ if page == "Dashboard":
             )
 
     with right:
-        st.markdown('<div class="section-heading">How WeaveOps works</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-heading">From PDF to review</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-sub">A simple path from buyer document to production clarity.</div>', unsafe_allow_html=True)
         st.markdown(
             """
             <div class="panel">
                 <div class="step-row">
-                    <div class="step-icon">↥</div>
+                    <div class="step-icon">01</div>
                     <div><div class="step-label">Upload techpack</div><div class="step-note">Start with the buyer's PDF</div></div>
                 </div>
                 <div class="step-row">
-                    <div class="step-icon">✳</div>
+                    <div class="step-icon">02</div>
                     <div><div class="step-label">AI extracts specifications</div><div class="step-note">Identify values and source evidence</div></div>
                 </div>
                 <div class="step-row">
-                    <div class="step-icon">✓</div>
+                    <div class="step-icon">03</div>
                     <div><div class="step-label">Review and confirm</div><div class="step-note">Resolve missing or unclear details</div></div>
                 </div>
                 <div class="step-row">
-                    <div class="step-icon">▦</div>
+                    <div class="step-icon">04</div>
                     <div><div class="step-label">Track production readiness</div><div class="step-note">Know what still needs attention</div></div>
                 </div>
             </div>
@@ -552,7 +602,7 @@ if page == "Dashboard":
 
 elif page == "Upload Techpack":
     page_header(
-        "DOCUMENT INTAKE",
+        "Document intake",
         "Upload buyer techpack",
         "Extract production details from a PDF and surface the specifications that need review.",
     )
@@ -573,7 +623,7 @@ elif page == "Upload Techpack":
         )
 
         analyse_clicked = st.button(
-            "✳  Analyse techpack",
+            "Analyse techpack",
             type="primary",
             width="stretch",
             disabled=not uploaded_file,
@@ -583,7 +633,7 @@ elif page == "Upload Techpack":
         st.markdown(
             """
             <div class="panel">
-                <div class="eyebrow">WHAT WE CHECK</div>
+                <div class="eyebrow">What we check</div>
                 <div class="panel-title">13 production specification areas</div>
                 <div class="panel-copy" style="line-height:1.9; margin-top:10px;">
                     • Fabric type and composition<br>
@@ -648,7 +698,7 @@ elif page == "Upload Techpack":
 
 elif page == "Order Details":
     page_header(
-        "ORDER WORKSPACE",
+        "Order workspace",
         "Specification review",
         "Review extracted values, resolve open questions, and track readiness for production.",
     )
@@ -659,8 +709,8 @@ elif page == "Order Details":
         st.markdown(
             """
             <div class="empty-state">
-                <div class="empty-icon">🧾</div>
-                <div style="font-weight:700; color:#29464A;">Your order workspace is empty</div>
+                <div class="empty-icon"></div>
+                <div style="font-weight:600; color:#29332D;">Your order workspace is empty</div>
                 <div style="font-size:12px; margin-top:5px;">Upload a buyer techpack to create your first order.</div>
             </div>
             """,
@@ -711,8 +761,8 @@ elif page == "Order Details":
         st.markdown('<div class="section-sub">Review each extracted field. Only confirmed or not-applicable critical fields count as resolved.</div>', unsafe_allow_html=True)
 
         for spec in specifications:
-            field_title = spec["field_name"].replace("_", " ").title()
-            with st.container(border=True):
+            field_title = spec["field_name"].replace("_", " ").capitalize()
+            with st.container():
                 title_col, badge_col = st.columns([3, 1])
                 with title_col:
                     st.markdown(f"**{html.escape(field_title)}**")
@@ -725,13 +775,16 @@ elif page == "Order Details":
 
                 if spec["evidence"]:
                     st.markdown(
-                        f'<div class="panel-copy" style="margin:5px 0 8px 0;">Evidence: {html.escape(str(spec["evidence"]))}</div>',
+                        f'<div class="panel-copy" style="margin:8px 0;">Evidence: {html.escape(str(spec["evidence"]))}</div>',
                         unsafe_allow_html=True,
                     )
                 if spec["issue"]:
                     st.warning(spec["issue"])
                 if spec["clarification_question"]:
-                    st.info(spec["clarification_question"])
+                    st.markdown(
+                        f'<div class="panel-copy"><strong>Clarification question</strong><br>{html.escape(str(spec["clarification_question"]))}</div>',
+                        unsafe_allow_html=True,
+                    )
 
                 value_col, status_col, save_col = st.columns([2, 1.35, 1])
                 with value_col:
@@ -759,7 +812,7 @@ elif page == "Order Details":
                         key=f'status_{spec["id"]}',
                     )
                 with save_col:
-                    st.markdown('<div style="height:28px"></div>', unsafe_allow_html=True)
+                    st.markdown('<div style="height:24px"></div>', unsafe_allow_html=True)
                     if st.button("Save", key=f'save_{spec["id"]}', width="stretch"):
                         if new_status == "confirmed" and not new_value.strip():
                             st.error("A confirmed specification must have a value.")
@@ -771,6 +824,8 @@ elif page == "Order Details":
                             )
                             st.toast("Specification updated.", icon="✅")
                             st.rerun()
+
+            st.markdown('<div class="spec-divider"></div>', unsafe_allow_html=True)
 
         st.markdown(
             '<div class="footer-note">Production should begin only after the required details have been verified with the buyer.</div>',

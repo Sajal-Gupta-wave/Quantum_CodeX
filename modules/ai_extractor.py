@@ -1,4 +1,3 @@
-
 import os
 import json
 
@@ -108,22 +107,32 @@ TECHPACK TEXT:
 {document_text}
 """
 
+    # Explicit markers let us distinguish a request that never starts,
+    # one that is waiting on Gemini, and one that returned a response.
+    print(
+        f"[WEAVEOPS] Gemini request starting | model={MODEL} | "
+        f"pages={len(extracted_pages)} | prompt_chars={len(prompt)}",
+        flush=True,
+    )
+
     try:
         response = client.models.generate_content(
             model=MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
-                temperature=0,
                 max_output_tokens=8192,
             )
         )
+        print("[WEAVEOPS] Gemini request returned a response.", flush=True)
     except Exception as error:
+        print(
+            f"[WEAVEOPS] Gemini request failed: {type(error).__name__}: {error}",
+            flush=True,
+        )
         raise RuntimeError(
-            "Gemini did not complete the analysis within the 120-second "
-            "request limit, or the API request failed. Try a smaller/text-based "
-            "PDF and check the Streamlit logs for the underlying API error. "
-            f"Details: {error}"
+            "Gemini request failed. Check the Streamlit Cloud logs for "
+            f"the underlying API error. Details: {error}"
         ) from error
 
     if not response.text:
@@ -134,11 +143,16 @@ TECHPACK TEXT:
     except json.JSONDecodeError as error:
         raise ValueError(
             f"Gemini returned invalid JSON: {error}"
-        )
+        ) from error
 
     if "specifications" not in result:
         raise ValueError(
             "Gemini response does not contain specifications."
         )
 
+    print(
+        f"[WEAVEOPS] Extraction parsed successfully | "
+        f"specifications={len(result['specifications'])}",
+        flush=True,
+    )
     return result

@@ -760,7 +760,7 @@ elif page == "Order Details":
                                 new_value.strip() or None,
                                 new_status,
                             )
-                            st.toast("Specification updated.", icon="✓")
+                            st.toast("Specification updated.", icon="✅")
                             st.rerun()
 
         st.markdown(

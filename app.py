@@ -448,6 +448,7 @@ def get_dashboard_stats(orders):
     average = round(sum(readiness_values) / len(readiness_values)) if readiness_values else 0
     return ready, pending, average
 
+
 def navigate_to_upload():
     """Navigate to the upload page before Streamlit rebuilds the radio widget."""
     st.session_state["main_navigation"] = "Upload Techpack"
@@ -654,6 +655,7 @@ elif page == "Upload Techpack":
             st.error("Please enter an order or product name.")
         else:
             try:
+                print("[WEAVEOPS] Upload handler started.", flush=True)
                 with st.spinner("Reading PDF pages..."):
                     document = pymupdf.open(
                         stream=uploaded_file.getvalue(),
@@ -664,15 +666,35 @@ elif page == "Upload Techpack":
                         for number, page in enumerate(document, start=1)
                     ]
                     document.close()
+                print(
+                    f"[WEAVEOPS] PDF text extraction complete | "
+                    f"pages={len(extracted_pages)} | "
+                    f"chars={sum(len(item['text']) for item in extracted_pages)}",
+                    flush=True,
+                )
 
                 if not any(item["text"] for item in extracted_pages):
                     st.error("No readable text was found. This may be a scanned or image-only PDF.")
                 else:
                     with st.spinner("Gemini is analysing the techpack and extracting specifications..."):
                         extracted_data = extract_specifications(extracted_pages)
-                        validated_specs = validate_specifications(extracted_data)
-                        order_id = create_order(order_name.strip(), validated_specs)
+                        print("[WEAVEOPS] Starting Pydantic validation.", flush=True)
 
+                        validated_specs = validate_specifications(extracted_data)
+                        print(
+                            f"[WEAVEOPS] Validation complete | "
+                            f"specifications={len(validated_specs)}",
+                            flush=True,
+                        )
+
+                        print("[WEAVEOPS] Starting SQLite order save.", flush=True)
+                        order_id = create_order(order_name.strip(), validated_specs)
+                        print(
+                            f"[WEAVEOPS] SQLite save complete | order_id={order_id}",
+                            flush=True,
+                        )
+
+                    print("[WEAVEOPS] Leaving analysis spinner; rendering results.", flush=True)
                     st.success(f"Analysis complete. Order #{order_id} has been created.")
                     result_rows = [spec.model_dump() for spec in validated_specs]
                     found_count = sum(1 for item in validated_specs if item.status == "found")
@@ -691,6 +713,11 @@ elif page == "Upload Techpack":
                     )
                     st.info("Next step: open Order Details to review each field and confirm buyer-provided values.")
             except Exception as error:
+                print(
+                    f"[WEAVEOPS] Upload pipeline failed | "
+                    f"{type(error).__name__}: {error}",
+                    flush=True,
+                )
                 st.error(f"Analysis failed: {error}")
 
 
